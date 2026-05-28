@@ -20,8 +20,6 @@ const ProductManagement = () => {
     stock_quantity: '',
     supplier_id: ''
   });
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -57,8 +55,6 @@ const ProductManagement = () => {
       stock_quantity: '',
       supplier_id: ''
     });
-    setImageFile(null);
-    setImagePreview(null);
     setFormError('');
     setIsModalOpen(true);
   };
@@ -73,8 +69,6 @@ const ProductManagement = () => {
       stock_quantity: product.stock_quantity || '',
       supplier_id: product.supplier_id || ''
     });
-    setImageFile(null);
-    setImagePreview(product.image_url ? `http://localhost:5000${product.image_url}` : null);
     setFormError('');
     setIsModalOpen(true);
   };
@@ -92,14 +86,6 @@ const ProductManagement = () => {
     }));
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!currentProduct.name.trim() || currentProduct.price === '' || currentProduct.stock_quantity === '') {
@@ -111,28 +97,23 @@ const ProductManagement = () => {
     setFormError('');
 
     try {
-      // Use FormData for file upload support
-      const formData = new FormData();
-      formData.append('name', currentProduct.name.trim());
-      formData.append('description', currentProduct.description.trim());
-      formData.append('price', parseFloat(currentProduct.price));
-      formData.append('stock_quantity', parseInt(currentProduct.stock_quantity));
-      if (currentProduct.supplier_id) {
-        formData.append('supplier_id', parseInt(currentProduct.supplier_id));
-      }
-      if (imageFile) {
-        formData.append('image', imageFile);
-      }
+      const payload = {
+        name: currentProduct.name.trim(),
+        description: currentProduct.description.trim(),
+        price: parseFloat(currentProduct.price),
+        stock_quantity: parseInt(currentProduct.stock_quantity),
+        supplier_id: currentProduct.supplier_id ? parseInt(currentProduct.supplier_id) : null
+      };
 
       if (modalMode === 'add') {
         await fetchWithAuth('/products', {
           method: 'POST',
-          body: formData
+          body: JSON.stringify(payload)
         });
       } else {
         await fetchWithAuth(`/products/${currentProduct.id}`, {
           method: 'PUT',
-          body: formData
+          body: JSON.stringify(payload)
         });
       }
 
@@ -230,7 +211,6 @@ const ProductManagement = () => {
           <table className="custom-table">
             <thead>
               <tr>
-                <th style={{ width: '80px' }}>Image</th>
                 <th>Product Name</th>
                 <th>Supplier</th>
                 <th>Price</th>
@@ -241,21 +221,6 @@ const ProductManagement = () => {
             <tbody>
               {filteredProducts.map(product => (
                 <tr key={product.id}>
-                  <td>
-                    {product.image_url ? (
-                      <img
-                        src={`http://localhost:5000${product.image_url}`}
-                        alt={product.name}
-                        style={styles.productThumbnail}
-                      />
-                    ) : (
-                      <div style={styles.fallbackThumbnail}>
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                    )}
-                  </td>
                   <td>
                     <div style={{ fontWeight: '600' }}>{product.name}</div>
                     {product.description && <div style={styles.productDesc}>{product.description}</div>}
@@ -390,40 +355,13 @@ const ProductManagement = () => {
                     disabled={submitting}
                   ></textarea>
                 </div>
-
-                <div className="form-group">
-                  <label className="form-label">Product Image</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="form-input"
-                    onChange={handleFileChange}
-                    disabled={submitting}
-                    style={{ padding: '0.5rem' }}
-                  />
-                  {imagePreview && (
-                    <div style={styles.imagePreviewWrapper}>
-                      <img src={imagePreview} alt="Preview" style={styles.imagePreview} />
-                      <button
-                        type="button"
-                        style={styles.removeImageBtn}
-                        onClick={() => {
-                          setImageFile(null);
-                          setImagePreview(null);
-                        }}
-                      >
-                        &times;
-                      </button>
-                    </div>
-                  )}
-                </div>
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={handleCloseModal} disabled={submitting}>
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Saving...' : 'Save Product'}
+                  {submitting ? 'Saving...' : (modalMode === 'add' ? 'Add Product' : 'Update Product')}
                 </button>
               </div>
             </form>
@@ -448,24 +386,6 @@ const styles = {
     left: '0.85rem',
     top: '50%',
     transform: 'translateY(-50%)',
-    color: 'var(--text-muted)'
-  },
-  productThumbnail: {
-    width: '48px',
-    height: '48px',
-    objectFit: 'cover',
-    borderRadius: 'var(--radius-sm)',
-    border: '1px solid var(--border-color)'
-  },
-  fallbackThumbnail: {
-    width: '48px',
-    height: '48px',
-    borderRadius: 'var(--radius-sm)',
-    border: '1px solid var(--border-color)',
-    backgroundColor: 'var(--bg-tertiary)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
     color: 'var(--text-muted)'
   },
   productDesc: {
@@ -501,37 +421,6 @@ const styles = {
   formRow: {
     display: 'flex',
     gap: '1rem'
-  },
-  imagePreviewWrapper: {
-    position: 'relative',
-    marginTop: '1rem',
-    width: '120px',
-    height: '120px',
-    border: '1px solid var(--border-color)',
-    borderRadius: 'var(--radius-sm)',
-    overflow: 'hidden'
-  },
-  imagePreview: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover'
-  },
-  removeImageBtn: {
-    position: 'absolute',
-    top: '4px',
-    right: '4px',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    color: '#ffffff',
-    border: 'none',
-    width: '20px',
-    height: '20px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    fontSize: '1rem',
-    lineHeight: '1'
   }
 };
 

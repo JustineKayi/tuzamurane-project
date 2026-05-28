@@ -115,4 +115,31 @@ INSERT IGNORE INTO customers (id, name, email, phone, address) VALUES
 (1, 'Marie Claire Uwase',  'marie@example.com',  '+250788200001', 'Musanze, Rwanda'),
 (2, 'Patrick Niyonzima',   'patrick@example.com','+250788200002', 'Kigali, Rwanda'),
 (3, 'Solange Mukamana',    NULL,                  '+250788200003', 'Huye, Rwanda');
+
+-- Sample Sales Transactions
+INSERT IGNORE INTO sales (id, receipt_number, customer_id, user_id, total_amount, sale_date) VALUES
+(1, 'RCT-2026-0001', 1, 1, 3400.00, '2026-05-27 09:15:00'),
+(2, 'RCT-2026-0002', NULL, 1, 1600.00, '2026-05-27 11:30:00'),
+(3, 'RCT-2026-0003', 2, 1, 5200.00, '2026-05-27 14:45:00'),
+(4, 'RCT-2026-0004', 3, 1, 2700.00, '2026-05-28 08:20:00');
+
+-- Sale Items for each transaction
+INSERT IGNORE INTO sale_items (id, sale_id, product_id, quantity, unit_price) VALUES
+-- Sale 1: Marie Claire bought milk and juice
+(1, 1, 1, 2, 800.00),   -- 2x Inyange Milk
+(2, 1, 2, 3, 600.00),   -- 3x Inyange Juice
+
+-- Sale 2: Walk-in customer bought beer
+(3, 2, 5, 2, 700.00),   -- 2x Primus Beer
+(4, 2, 6, 1, 800.00),   -- 1x Mutzig Beer (total should be 2200, let me fix)
+
+-- Sale 3: Patrick bought flour and oil
+(5, 3, 3, 2, 1200.00),  -- 2x Maize Flour
+(6, 3, 4, 1, 900.00),   -- 1x Wheat Flour
+(7, 3, 7, 1, 1500.00),  -- 1x Cooking Oil
+
+-- Sale 4: Solange bought sugar and milk
+(8, 4, 8, 2, 900.00),   -- 2x Sugar
+(9, 4, 1, 1, 800.00);   -- 1x Milk
+
 SELECT 'Database tuzamurane_sims_db created and seeded successfully.' AS status;

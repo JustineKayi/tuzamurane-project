@@ -14,10 +14,8 @@ const SupplierManagement = () => {
   const [currentSupplier, setCurrentSupplier] = useState({
     id: '',
     name: '',
-    contact_name: '',
     email: '',
-    phone: '',
-    address: ''
+    phone: ''
   });
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -45,10 +43,8 @@ const SupplierManagement = () => {
     setCurrentSupplier({
       id: '',
       name: '',
-      contact_name: '',
       email: '',
-      phone: '',
-      address: ''
+      phone: ''
     });
     setFormError('');
     setIsModalOpen(true);
@@ -59,10 +55,8 @@ const SupplierManagement = () => {
     setCurrentSupplier({
       id: supplier.id,
       name: supplier.name || '',
-      contact_name: supplier.contact_name || '',
       email: supplier.email || '',
-      phone: supplier.phone || '',
-      address: supplier.address || ''
+      phone: supplier.phone || ''
     });
     setFormError('');
     setIsModalOpen(true);
@@ -94,10 +88,10 @@ const SupplierManagement = () => {
     try {
       const body = {
         name: currentSupplier.name.trim(),
-        contact_name: currentSupplier.contact_name.trim() || null,
+        contact_name: null,
         email: currentSupplier.email.trim() || null,
         phone: currentSupplier.phone.trim() || null,
-        address: currentSupplier.address.trim() || null
+        address: null
       };
 
       if (modalMode === 'add') {
@@ -271,19 +265,6 @@ const SupplierManagement = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Contact Person</label>
-                  <input
-                    type="text"
-                    name="contact_name"
-                    className="form-input"
-                    value={currentSupplier.contact_name}
-                    onChange={handleInputChange}
-                    placeholder="Representative name"
-                    disabled={submitting}
-                  />
-                </div>
-
-                <div className="form-group">
                   <label className="form-label">Email Address</label>
                   <input
                     type="email"
@@ -307,20 +288,6 @@ const SupplierManagement = () => {
                     placeholder="e.g. +250788000000"
                     disabled={submitting}
                   />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Corporate Address</label>
-                  <textarea
-                    name="address"
-                    className="form-input"
-                    rows="3"
-                    value={currentSupplier.address}
-                    onChange={handleInputChange}
-                    placeholder="Enter supplier office location details..."
-                    style={{ resize: 'vertical' }}
-                    disabled={submitting}
-                  ></textarea>
                 </div>
               </div>
               <div className="modal-footer">
